@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Vòng quay số</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 40px;
+      background: #f9f9f9;
+    }
+    h1 {
+      color: #333;
+    }
+    .row {
+      display: flex;
+      justify-content: center;
+      margin: 15px 0;
+    }
+    .cell {
+      width: 50px;
+      height: 50px;
+      margin: 5px;
+      background: #fff;
+      border: 2px solid #ffcc00;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: red;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .highlight {
+      background: #ffeb3b;
+      transform: scale(1.2);
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background: #ff6600;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e65c00;
+    }
+  </style>
+</head>
+<body>
+  <h1>Vòng quay số</h1>
+  
+  <div class="row" id="row1"></div>
+  <div class="row" id="row2"></div>
+
+  <button onclick="spin()">Quay số</button>
+
+  <script>
+    // Hàm tạo 10 ô trong 1 hàng
+    function createRow(rowId) {
+      const row = document.getElementById(rowId);
+      for (let i = 0; i < 10; i++) {
+        const div = document.createElement("div");
+        div.className = "cell";
+        div.innerText = Math.floor(Math.random() * 10); // số ngẫu nhiên ban đầu
+        row.appendChild(div);
+      }
+    }
+
+    // Tạo 2 hàng
+    createRow("row1");
+    createRow("row2");
+
+    // Hàm quay số
+    function spin() {
+      let cells = document.querySelectorAll(".cell");
+      let index = 0;
+
+      // hiệu ứng số thay đổi
+      let numberInterval = setInterval(() => {
+        cells.forEach(cell => {
+          cell.innerText = Math.floor(Math.random() * 10);
+        });
+      }, 100);
+
+      // hiệu ứng highlight chạy vòng quanh
+      let highlightInterval = setInterval(() => {
+        cells.forEach(c => c.classList.remove("highlight"));
+        cells[index].classList.add("highlight");
+        index = (index + 1) % cells.length;
+      }, 150);
+
+      // dừng sau 2 giây
+      setTimeout(() => {
+        clearInterval(numberInterval);
+        clearInterval(highlightInterval);
+        cells.forEach(c => c.classList.remove("highlight"));
+      }, 2000);
+    }
+  </script>
+</body>
+</html>
