@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Vòng quay may mắn</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    canvas {
+      margin: 20px auto;
+      display: block;
+      border-radius: 50%;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      background: #28a745;
+      color: white;
+      border-radius: 8px;
+    }
+    button:hover {
+      background: #218838;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎡 Vòng quay may mắn 🎡</h1>
+  <canvas id="wheel" width="400" height="400"></canvas><br>
+  <button onclick="spin()">Quay</button>
+
+  <script>
+    const options = ["1", "2", "3", "4", "5", "6", "7", "8"];
+    const colors = ["#f44336", "#e91e63", "#9c27b0", "#673ab7",
+                    "#3f51b5", "#2196f3", "#009688", "#4caf50"];
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const size = options.length;
+    const arc = (2 * Math.PI) / size;
+    let angle = 0;
+    let spinning = false;
+
+    function drawWheel() {
+      for (let i = 0; i < size; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.moveTo(200, 200);
+        ctx.arc(200, 200, 200, arc * i + angle, arc * (i + 1) + angle);
+        ctx.lineTo(200, 200);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(200, 200);
+        ctx.rotate(arc * (i + 0.5) + angle);
+        ctx.fillStyle = "white";
+        ctx.font = "20px Arial";
+        ctx.fillText(options[i], 120, 10);
+        ctx.restore();
+      }
+      // Kim chỉ
+      ctx.beginPath();
+      ctx.moveTo(200, 0);
+      ctx.lineTo(190, 20);
+      ctx.lineTo(210, 20);
+      ctx.closePath();
+      ctx.fillStyle = "#000";
+      ctx.fill();
+    }
+
+    function spin() {
+      if (spinning) return;
+      spinning = true;
+      let spinAngle = Math.random() * 360 + 720; // quay ít nhất 2 vòng
+      let spinTime = 3000; // ms
+      let start = performance.now();
+
+      function animate(now) {
+        let elapsed = now - start;
+        if (elapsed < spinTime) {
+          angle += (spinAngle * (1 - elapsed / spinTime)) * Math.PI / 180 / 20;
+          ctx.clearRect(0, 0, 400, 400);
+          drawWheel();
+          requestAnimationFrame(animate);
+        } else {
+          spinning = false;
+          angle += (spinAngle * Math.PI / 180);
+          ctx.clearRect(0, 0, 400, 400);
+          drawWheel();
+          // Tính kết quả
+          let selected = Math.floor(size - (angle % (2*Math.PI)) / arc) % size;
+          alert("Bạn quay trúng số: " + options[selected]);
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    drawWheel();
+  </script>
+</body>
+</html>
